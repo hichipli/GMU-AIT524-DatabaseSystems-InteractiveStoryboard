@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIT 524 | Normalization Module Storyboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0056D2;
+            --primary-hover: #003B95;
+            --bg-sidebar: #F5F7F9;
+            --bg-main: #FFFFFF;
+            --text-dark: #2D3748;
+            --text-light: #718096;
+            --border: #E2E8F0;
+            --accent-bg: #EBF4FF;
+            --accent-border: #BBD6FE;
+            --success-bg: #F0FDF4;
+            --success-text: #166534;
+            --warning-bg: #FFFBEB;
+            --warning-text: #92400E;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
+        #sidebar { width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 20px; background: #fff; border-bottom: 1px solid var(--border); }
+        .sidebar-header h1 { font-size: 16px; color: var(--primary); }
+        .sidebar-header p { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+        .nav-menu { overflow-y: auto; flex: 1; padding-bottom: 20px; }
+        .nav-section-title { font-size: 11px; text-transform: uppercase; color: var(--text-light); font-weight: bold; padding: 15px 20px 5px; letter-spacing: 0.5px; }
+        .nav-item { padding: 10px 20px 10px 30px; font-size: 13px; cursor: pointer; transition: 0.2s; color: var(--text-dark); position: relative; }
+        .nav-item:hover { background: #E2E8F0; }
+        .nav-item.active { background: #E6F0FD; color: var(--primary); font-weight: 600; }
+        .nav-item.active::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 4px; background: var(--primary); }
+
+        /* Main Area */
+        #main-content { flex: 1; display: flex; flex-direction: column; background: var(--bg-main); overflow: hidden; }
+        #topbar { height: 60px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; background: #fff; flex-shrink: 0; }
+        #topbar .breadcrumb { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+        
+        #content-area { flex: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; }
+        
+        /* Layouts */
+        .screen { display: none; animation: fadeIn 0.3s ease; height: 100%; flex-direction: column; }
+        .screen.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; flex: 1; min-height: 0; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+        .col { display: flex; flex-direction: column; gap: 15px; }
+
+        /* Typography */
+        h2 { font-size: 20px; border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 15px; flex-shrink: 0; }
+        h3 { font-size: 16px; color: var(--primary); margin-bottom: 10px; }
+        p { font-size: 14px; line-height: 1.5; margin-bottom: 10px; }
+        .quote-block { font-style: italic; border-left: 3px solid #CBD5E0; padding-left: 15px; color: #4A5568; background: #F7FAFC; padding: 10px 15px; margin: 10px 0; }
+
+        /* Components */
+        .secondary-card { background: var(--accent-bg); border: 1px solid var(--accent-border); border-left: 4px solid var(--primary); padding: 15px; border-radius: 4px; font-size: 13px; }
+        .secondary-card.warning { background: var(--warning-bg); border-color: #FCD34D; border-left-color: #F59E0B; color: var(--warning-text); }
+        .secondary-card h4 { font-size: 11px; text-transform: uppercase; margin-bottom: 5px; opacity: 0.8; display: flex; align-items: center; gap: 5px; }
+
+        .image-placeholder { background: #F8FAFC; border: 2px dashed #94A3B8; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #64748B; padding: 20px; flex: 1; min-height: 200px; }
+        .image-placeholder i { font-size: 32px; margin-bottom: 10px; color: #CBD5E0; }
+        .image-placeholder span { font-size: 13px; font-weight: 500; }
+
+        .btn { padding: 8px 16px; font-size: 13px; font-weight: 600; border: none; border-radius: 4px; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline { border: 1px solid var(--primary); color: var(--primary); background: transparent; }
+        .btn-outline:hover { background: var(--accent-bg); }
+        .btn-nav { background: #E2E8F0; color: #4A5568; }
+        .btn-nav:hover { background: #CBD5E0; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Forms & Quizzes */
+        .quiz-option { display: block; margin-bottom: 8px; font-size: 14px; cursor: pointer; padding: 8px; border: 1px solid var(--border); border-radius: 4px; }
+        .quiz-option:hover { background: #F7FAFC; }
+        textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 4px; font-family: inherit; font-size: 13px; resize: none; }
+
+        /* Footer Nav */
+        #bottom-nav { padding: 15px 30px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; background: #fff; flex-shrink: 0; }
+
+        /* Modals */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000; animation: fadeIn 0.2s; }
+        .modal-content { background: white; padding: 30px; border-radius: 8px; width: 600px; max-width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-header { font-size: 18px; font-weight: bold; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; color: var(--primary); }
+        .modal-footer { display: flex; justify-content: flex-end; margin-top: 20px; gap: 10px; border-top: 1px solid var(--border); padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h1>AIT 524 Normalization</h1>
+            <p><i class="fas fa-user-graduate"></i> Student: Example Student</p>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-section-title">Section 1: EO1</div>
+            <div class="nav-item active" data-screen="1" onclick="navTo(1)">1. Gain Attention</div>
+            <div class="nav-item" data-screen="2" onclick="navTo(2)">2. Data Anomaly</div>
+            <div class="nav-item" data-screen="3" onclick="navTo(3)">3. Functional Dependency</div>
+            <div class="nav-item" data-screen="4" onclick="navTo(4)">4. Problematic Dependencies</div>
+            <div class="nav-item" data-screen="5" onclick="navTo(5)">5. Causes to Symptoms</div>
+            <div class="nav-item" data-screen="6" onclick="navTo(6)">6. Practice Activity</div>
+            
+            <div class="nav-section-title">Section 2: EO2</div>
+            <div class="nav-item" data-screen="7" onclick="navTo(7)">7. Gain Attention</div>
+            <div class="nav-item" data-screen="8" onclick="navTo(8)">8. Dependency Diagram</div>
+            <div class="nav-item" data-screen="9" onclick="navTo(9)">9. First Normal Form (1NF)</div>
+            <div class="nav-item" data-screen="10" onclick="navTo(10)">10. Second Normal Form (2NF)</div>
+            <div class="nav-item" data-screen="11" onclick="navTo(11)">11. Third Normal Form (3NF)</div>
+            <div class="nav-item" data-screen="12" onclick="navTo(12)">12. Worked Example Summary</div>
+            <div class="nav-item" data-screen="13" onclick="navTo(13)">13. Practice Activity</div>
+        </div>
+    </nav>
+
+    <main id="main-content">
+        <header id="topbar">
+            <div class="breadcrumb" id="header-title">Module 3.1: Normalization</div>
+            <div style="color: var(--text-light); font-size: 12px;"><i class="fas fa-clock"></i> Est. Time: 45-60 min</div>
+        </header>
+
+        <div id="content-area">
+            
+            <div id="screen-1" class="screen active">
+                <h2>EO1: Identifying Data Anomalies and Functional Dependencies</h2>
+                <div class="secondary-card" style="margin-bottom: 20px;">
+                    <h4><i class="fas fa-info-circle"></i> Module Navigation & Warm-Up Prompt</h4>
+                    <p>“Section 1 covers the foundational diagnostic skills for normalization. Complete all screens in order before moving to Section 2. Estimated time: 45-60 minutes. The group annotation activity in Screen 6 must be submitted before the answer key becomes available.”</p>
+                    <p>“Before we begin, answer three quick questions based on your own experience. There are no wrong answers; this is to activate what you already know. Your responses are not graded.”</p>
+                    <button class="btn btn-outline btn-sm"><i class="fas fa-poll"></i> Start Ungraded Warm-up Poll</button>
+                </div>
+                <div class="grid-2">
+                    <div class="col">
+                        <h3>[SCREEN 1 - Gain Attention]</h3>
+                        <p>Open with a brief real-world failure scenario: a routine database deletion that unintentionally destroys unrelated business data. Frame the scenario around a consequence familiar to the target learners (e.g., a government contracting context).</p>
+                        <div class="quote-block">
+                            Close with the framing question: “This was not a data entry error. The system did exactly what it was designed to do. So what went wrong?”
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="image-placeholder">
+                            <i class="fas fa-image"></i>
+                            <span></span>
+                            <small style="margin-top: 10px;">*[Instructor to provide: specific scenario narrative and details]*</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-2" class="screen">
+                <h2>[SCREEN 2 - What Is a Data Anomaly?]</h2>
+                <div class="grid-2">
+                    <div class="col">
+                        <p>Introduce the term “data anomaly” and establish the key framing principle: anomalies are caused by design problems, not data entry errors.</p>
+                        <p><em>*[Instructor to provide: definitions and examples of the three anomaly types - insertion, update, deletion - using a single consistent dataset throughout]*</em></p>
+                        <div class="secondary-card warning" style="margin-top: auto;">
+                            <h4><i class="fas fa-lightbulb"></i> Key Principle Callout</h4>
+                            <p>“Anomalies are symptoms. To fix them, you need to identify their cause: the functional dependency structure of the table.”</p>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="image-placeholder">
+                            <i class="fas fa-table"></i>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-3" class="screen">
+                <h2>[SCREEN 3 - What Is a Functional Dependency?]</h2>
+                <div class="grid-2">
+                    <div class="col">
+                        <p>Introduce the concept of functional dependency and the standard notation (A to B). Establish why this concept matters: the primary key should determine every other attribute, and when it does not, problems arise.</p>
+                    </div>
+                    <div class="col">
+                        <div class="image-placeholder">
+                            <i class="fas fa-project-diagram"></i>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-4" class="screen">
+                <h2>[SCREEN 4 - Three Types of Problematic Dependencies]</h2>
+                <div class="grid-2">
+                    <div class="col">
+                        <p>Present the three dependency problems as the root causes identified in Screen 2.</p>
+                        <div class="image-placeholder" style="min-height: 150px;">
+                            <i class="fas fa-sitemap"></i>
+                            <span></span>
+                        </div>
+                        <div class="secondary-card" style="margin-top: 10px;">
+                            <h4><i class="fas fa-download"></i> Download Prompt</h4>
+                            <p>“Download the Diagnostic Checklist below. This one-page reference summarizes the dependency identification procedure. You may use it during the group activity and all future practice work in this module.”</p>
+                            <button class="btn btn-primary"><i class="fas fa-file-pdf"></i> Download Diagnostic Checklist</button>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="secondary-card warning" style="height: 100%; display: flex; flex-direction: column;">
+                            <h4><i class="fas fa-clipboard-check"></i> Diagnostic Checkpoint Callout</h4>
+                            <p>Learners can use to self-audit any table.</p>
+                            <div class="image-placeholder" style="background: rgba(255,255,255,0.5); border-color: #FCD34D;">
+                                <i class="fas fa-list-ol"></i>
+                                <span>[Instructor to provide: the three diagnostic questions]</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-5" class="screen">
+                <h2>[SCREEN 5 - Connecting Causes to Symptoms]</h2>
+                <div class="grid-2">
+                    <div class="col">
+                        <p>Present a summary mapping table connecting each dependency type (cause) to its most common anomaly type (symptom). Frame this as a diagnostic starting point, not an absolute rule.</p>
+                        <div class="quote-block" style="margin-top: auto;">
+                            Closing framing: “You now have the vocabulary to name what you observe and trace it to a structural cause. The next step is to apply this in practice.”
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="image-placeholder">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-6" class="screen">
+                <h2>[SCREEN 6 - Practice Activity]</h2>
+                <div class="grid-2">
+                    <div class="col">
+                        <div class="secondary-card">
+                            <h4><i class="fas fa-users"></i> Group Activity Directions</h4>
+                            <p>“Your group has been pre-assigned in Canvas. Each member must post their individual annotation to the group discussion thread before reading others’ responses. After all members have posted, you have 48 hours to reply to at least one group member’s justification. The answer key will be released after the submission window closes. Each member is individually responsible for at least one original justification sentence.”</p>
+                        </div>
+                        <p>Present an unnormalized table for group annotation. Learners use the three diagnostic questions from Screen 4 to identify and label at least three structural problems, with one written justification sentence per problem.</p>
+                        <div class="secondary-card" style="background: #F0FDF4; border-color: #BBF7D0; border-left-color: #22C55E;">
+                            <h4><i class="fas fa-key"></i> Answer Key Prompt</h4>
+                            <p>“The annotated answer key is now available on the following page. Pay particular attention to the ‘Common Misconceptions’ notes, these reflect errors that appear most frequently in this activity.”</p>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="image-placeholder">
+                            <i class="fas fa-edit"></i>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-7" class="screen">
+                <h2>EO2: Applying the Normalization Process (1NF - 2NF - 3NF)</h2>
+                <div class="secondary-card" style="margin-bottom: 20px;">
+                    <h4><i class="fas fa-compass"></i> Module Navigation Prompt</h4>
+                    <p>“Section 2 builds directly on Section 1. You will apply the normalization procedure to a realistic scenario and document each transformation in writing. Complete all screens in order. Estimated time: 90-120 minutes including both practice phases.”</p>
+                </div>
+                <h3>[SCREEN 7 - Gain Attention]</h3>
+                <div class="grid-2">
+                    <div class="col">
+                        <p>Open with a side-by-side visual comparison: the unnormalized table from Section 1 on the left; the fully normalized 3NF schema on the right. Both contain the same data.</p>
+                        <div class="quote-block">
+                            “Which would you rather maintain?” followed by “More importantly, can you explain, step by step, why the design on the right is correct?”
+                        </div>
+                        <p>Establish the purpose of this section: not just producing the correct result, but being able to justify every decision in the process.</p>
+                    </div>
+                    <div class="col">
+                        <div class="image-placeholder">
+                            <i class="fas fa-columns"></i>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-8" class="screen">
+                <h2>[SCREEN 8 - The Dependency Diagram]</h2>
+                <div class="grid-2">
+                    <div class="col">
+                        <p>Introduce the dependency diagram as the primary working tool for normalization. Establish that it is used during the normalization process, not just as a final deliverable, after each decomposition step, the diagram is updated to verify the targeted dependency has been eliminated.</p>
+                    </div>
+                    <div class="col">
+                        <div class="image-placeholder">
+                            <i class="fas fa-project-diagram"></i>
+                            <span></span>
+                            <small>*[Instructor to provide: instructions and visual example]*</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-9" class="screen">
+                <h2>[SCREEN 9 - First Normal Form (1NF)]</h2>
+                <div class="grid-2">
+                    <div class="col">
+                        <div class="secondary-card">
+                            <h4><i class="fas fa-download"></i> Protocol Card Download</h4>
+                            <p>“Download the Normalization Protocol Card before beginning Screen 9. This one-page reference summarizes all three normalization steps and includes the sentence stems for your written justifications. You may use this card during all practice activities and the graded Phase B submission.”</p>
+                            <button class="btn btn-primary"><i class="fas fa-file-alt"></i> Download Protocol Card</button>
+                        </div>
+                        <p>Present the 1NF rule, the procedure for applying it, what it eliminates, and the required documentation sentence stem for learner submissions.</p>
+                    </div>
+                    <div class="col">
+                        <div class="image-placeholder" style="min-height: 120px;">
+                            <i class="fas fa-list"></i>
+                            <span></span>
+                        </div>
+                        <div class="quote-block">
+                            <strong>Documentation sentence stem:</strong><br>
+                            “The attribute [X] contained [describe problem]. Decomposing into [describe new structure] eliminates the repeating group and satisfies 1NF.”
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-10" class="screen">
+                <h2>[SCREEN 10 - Second Normal Form (2NF)]</h2>
+                <div class="grid-2">
+                    <div class="col">
+                        <p>Present the 2NF rule, note that it only applies when the primary key is composite, the procedure for applying it, what it eliminates, the most common error (forgetting the foreign key after decomposition), and the required documentation sentence stem.</p>
+                        <div class="image-placeholder" style="min-height: 120px; margin-top: 10px;">
+                            <i class="fas fa-sitemap"></i>
+                            <span></span>
+                        </div>
+                        <div class="quote-block">
+                            <strong>Documentation sentence stem:</strong><br>
+                            “The attribute [X] depends on [partial key], not the full composite key. Moving [X] to a separate table eliminates the partial dependency and satisfies 2NF.”
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="secondary-card warning" style="height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                            <i class="fas fa-hand-paper" style="font-size: 32px; color: #D97706; margin-bottom: 15px;"></i>
+                            <h4>Interactive Pause</h4>
+                            <p>“Pause here. The dependency diagram below shows the schema after the 2NF step. Before moving to Screen 11, write down: what remaining dependency problem do you see, and which attribute is involved? Check your prediction on the next screen.”</p>
+                            <button class="btn btn-outline" style="margin-top: 15px; border-color: #D97706; color: #D97706;" onclick="document.getElementById('modal-predict').style.display='flex'">
+                                <i class="fas fa-eye"></i> Open "Predict Before You See"
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-11" class="screen">
+                <h2>[SCREEN 11 - Third Normal Form (3NF)]</h2>
+                <div class="grid-2">
+                    <div class="col">
+                        <p>Present the 3NF rule, the procedure for applying it, what it eliminates, and the required documentation sentence stem.</p>
+                        <div class="quote-block">
+                            <strong>Documentation sentence stem:</strong><br>
+                            “The attribute [C] is determined by [B], a non-key attribute. Moving [B] and [C] to a separate table eliminates the transitive dependency and satisfies 3NF.”
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="image-placeholder">
+                            <i class="fas fa-network-wired"></i>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-12" class="screen">
+                <h2>[SCREEN 12 - Worked Example Summary]</h2>
+                <p>Present a visual “Before and After” summary: the original unnormalized schema and the final set of normalized relations, with annotations identifying which dependency was eliminated at each stage.</p>
+                <p>Reinforce the logical chain: Anomaly (symptom) to Dependency Type (cause) to Normal Form (solution).</p>
+                <div class="image-placeholder" style="margin-top: 15px;">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                    <span></span>
+                </div>
+            </div>
+
+            <div id="screen-13" class="screen">
+                <h2>[SCREEN 13 - Practice Activity]</h2>
+                <div class="secondary-card" style="margin-bottom: 15px;">
+                    <h4><i class="fas fa-tasks"></i> Rubric Preview Prompt</h4>
+                    <p style="margin-bottom: 10px;">“Before beginning, download and review the grading rubric. It evaluates four dimensions: accuracy of 1NF, accuracy of 2NF, accuracy of 3NF, and quality of written justification at each step. Use it as a self-check before submitting.”</p>
+                    <button class="btn btn-primary"><i class="fas fa-file-pdf"></i> Download Grading Rubric</button>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="col" style="border: 1px solid var(--border); padding: 15px; border-radius: 6px;">
+                        <h3 style="margin-top: 0;"><i class="fas fa-users"></i> Phase A (Group - Guided)</h3>
+                        <p>A partially completed normalization scenario is provided. The 1NF step has been completed and annotated. Groups complete 2NF and 3NF using the Protocol Card.</p>
+                        <div class="image-placeholder" style="min-height: 80px; padding: 10px;">
+                            <span></span>
+                        </div>
+                        <div class="secondary-card" style="margin:0;">
+                            <h4>Directions</h4>
+                            <p>“Your group is pre-assigned in Canvas. Review the completed 1NF step before beginning 2NF. Post your group’s dependency diagram and your individual written justification to the group discussion thread. All members must post before the answer key is released.”</p>
+                        </div>
+                    </div>
+                    <div class="col" style="border: 1px solid var(--border); padding: 15px; border-radius: 6px;">
+                        <h3 style="margin-top: 0;"><i class="fas fa-user"></i> Phase B (Individual - Graded)</h3>
+                        <p>Learners independently normalize a new scenario from scratch through 3NF and submit their dependency diagram and written justifications.</p>
+                        <div class="image-placeholder" style="min-height: 80px; padding: 10px;">
+                            <span></span>
+                        </div>
+                        <div class="secondary-card" style="margin:0;">
+                            <h4>Directions</h4>
+                            <p>“Work independently. Submit: (1) your dependency diagram for the unnormalized relation, (2) your decomposed schemas for 1NF, 2NF, and 3NF, and (3) a written justification for each step using the sentence stems from the Protocol Card. Before submitting, complete the peer review checklist for one classmate’s Phase A submission.”</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer id="bottom-nav">
+            <button id="btn-prev" class="btn btn-nav" onclick="changeScreen(-1)" disabled><i class="fas fa-chevron-left"></i> Previous</button>
+            <button id="btn-next" class="btn btn-primary" onclick="changeScreen(1)">Next <i class="fas fa-chevron-right"></i></button>
+        </footer>
+    </main>
+
+    <div id="modal-transition" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><i class="fas fa-flag-checkered"></i> Section 1 Complete</div>
+            <p><strong>Transition Prompt:</strong></p>
+            <p>“Before moving to Section 2, check that you can answer the following without your notes:”</p>
+            <ol style="margin-left: 20px; margin-bottom: 15px;">
+                <li>What is the difference between a partial dependency and a transitive dependency?</li>
+                <li>Which anomaly type does each dependency type most commonly cause?</li>
+            </ol>
+            <p>“If you are uncertain, review Screens 3–5 before continuing.”</p>
+            <div class="modal-footer">
+                <button class="btn btn-nav" onclick="document.getElementById('modal-transition').style.display='none'">Stay in Section 1</button>
+                <button class="btn btn-primary" onclick="proceedToSection2()">Continue to Section 2 <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-bridge" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><i class="fas fa-puzzle-piece"></i> Bridge Quiz</div>
+            <p><strong>Bridge Quiz Prompt:</strong></p>
+            <p>“Before we begin, complete the two-question bridge check below. These questions review the dependency identification skills from Section 1. Your responses are not graded, but they will help you confirm you are ready to apply those skills in a new context.”</p>
+            <div style="background: #F8FAFC; padding: 15px; border-radius: 6px; margin: 15px 0;">
+                <p><em>[Interactive quiz component placeholder: Identify functional dependencies]</em></p>
+                <label class="quiz-option"><input type="radio" name="q1"> Option A: Partial Dependency</label>
+                <label class="quiz-option"><input type="radio" name="q1"> Option B: Transitive Dependency</label>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModalAndShow(7)">Submit & Start Section 2</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-predict" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><i class="fas fa-brain"></i> Predict Before You See</div>
+            <p>“Write down: what remaining dependency problem do you see, and which attribute is involved?”</p>
+            <textarea rows="4" placeholder="Type your prediction here..."></textarea>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="document.getElementById('modal-predict').style.display='none'; navTo(11);">Check Prediction on Next Screen</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-close" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><i class="fas fa-award"></i> Module Completed</div>
+            <p><strong>Module Close Prompt:</strong></p>
+            <p>“You have completed the core normalization workflow. The next section extends this same logic to BCNF and 4NF. The analytical process you practiced here is the foundation for both.”</p>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="document.getElementById('modal-close').style.display='none'">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentScreen = 1;
+        const totalScreens = 13;
+
+        function updateUI() {
+            // Update Main Screens
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            document.getElementById(`screen-${currentScreen}`).classList.add('active');
+
+            // Update Sidebar Highlights precisely via data-screen attribute
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            let activeNav = document.querySelector(`.nav-item[data-screen="${currentScreen}"]`);
+            if (activeNav) activeNav.classList.add('active');
+
+            // Update Buttons
+            document.getElementById('btn-prev').disabled = currentScreen === 1;
+            
+            // On Screen 13, Next button opens Completion Modal
+            let btnNext = document.getElementById('btn-next');
+            if (currentScreen === totalScreens) {
+                btnNext.innerHTML = '<i class="fas fa-check"></i> Finish';
+                btnNext.onclick = () => document.getElementById('modal-close').style.display = 'flex';
+            } else if (currentScreen === 6) {
+                btnNext.innerHTML = 'Next <i class="fas fa-chevron-right"></i>';
+                btnNext.onclick = () => document.getElementById('modal-transition').style.display = 'flex';
+            } else {
+                btnNext.innerHTML = 'Next <i class="fas fa-chevron-right"></i>';
+                btnNext.onclick = () => changeScreen(1);
+            }
+        }
+
+        function changeScreen(direction) {
+            currentScreen += direction;
+            if (currentScreen < 1) currentScreen = 1;
+            if (currentScreen > totalScreens) currentScreen = totalScreens;
+            updateUI();
+        }
+
+        function navTo(screenNum) {
+            // Logic to trigger Bridge quiz when clicking directly to Section 2 from Section 1
+            if (currentScreen <= 6 && screenNum >= 7) {
+                document.getElementById('modal-bridge').style.display = 'flex';
+            } else {
+                currentScreen = screenNum;
+                updateUI();
+            }
+        }
+
+        function proceedToSection2() {
+            document.getElementById('modal-transition').style.display = 'none';
+            document.getElementById('modal-bridge').style.display = 'flex';
+        }
+
+        function closeModalAndShow(screenNum) {
+            document.querySelectorAll('.modal-overlay').forEach(el => el.style.display = 'none');
+            currentScreen = screenNum;
+            updateUI();
+        }
+    </script>
+</body>
+</html>
